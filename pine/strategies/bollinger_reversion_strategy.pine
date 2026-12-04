@@ -1,0 +1,44 @@
+//@version=6
+// =============================================================================================
+// Paper Trading Lab - Bollinger Band Reversion  |  TRADINGVIEW STRATEGY (for the Strategy Tester)
+// ---------------------------------------------------------------------------------------------
+// Educational example. Mirrors backend/app/strategies/examples.py :: BollingerReversion.
+// No profitability is implied or expected. Not investment advice.
+// Entry: close crosses back ABOVE the lower band. Exit: close crosses ABOVE the basis (middle band).
+// ta.bb uses the population standard deviation, as does the simulator.
+// Orders fill at the next bar's open; no repainting (calc_on_every_tick = false).
+// =============================================================================================
+strategy("PTL Bollinger Reversion [educational]", shorttitle = "PTL BB MR", overlay = true,
+     initial_capital = 10000, currency = currency.USD,
+     default_qty_type = strategy.percent_of_equity, default_qty_value = 10,
+     commission_type = strategy.commission.percent, commission_value = 0.05,
+     slippage = 2, pyramiding = 0, calc_on_every_tick = false, process_orders_on_close = false,
+     margin_long = 100, margin_short = 100)
+
+bbLen     = input.int(20, "Length", minval = 5, maxval = 200)
+bbMult    = input.float(2.0, "Std-dev multiplier", minval = 0.5, maxval = 4.0, step = 0.1)
+slPct     = input.float(5.0, "Stop-loss %", minval = 0.0, maxval = 95.0, step = 0.5, tooltip = "0 disables.")
+tpPct     = input.float(10.0, "Take-profit %", minval = 0.0, maxval = 1000.0, step = 0.5, tooltip = "0 disables.")
+startTime = input.time(timestamp("01 Mar 2024 00:00 +0000"), "Backtest start")
+endTime   = input.time(timestamp("31 Dec 2099 00:00 +0000"), "Backtest end")
+
+inRange = time >= startTime and time <= endTime
+[basis, upper, lower] = ta.bb(close, bbLen, bbMult)
+longEntry = ta.crossover(close, lower)
+longExit  = ta.crossover(close, basis)
+
+if inRange and longEntry and strategy.position_size == 0
+    strategy.entry("Long", strategy.long, comment = "Back above lower band")
+if longExit and strategy.position_size > 0
+    strategy.close("Long", comment = "Mean reached")
+if strategy.position_size > 0 and (slPct > 0 or tpPct > 0)
+    float stopLevel = slPct > 0 ? strategy.position_avg_price * (1 - slPct / 100) : na
+    float takeLevel = tpPct > 0 ? strategy.position_avg_price * (1 + tpPct / 100) : na
+    strategy.exit("Bracket", from_entry = "Long", stop = stopLevel, limit = takeLevel, comment_loss = "Stop-loss", comment_profit = "Take-profit")
+
+plot(basis, "Basis", color = color.new(#a1a1aa, 0), linewidth = 1)
+pUpper = plot(upper, "Upper band", color = color.new(#52525b, 0), linewidth = 1)
+pLower = plot(lower, "Lower band", color = color.new(#52525b, 0), linewidth = 1)
+fill(pUpper, pLower, color = color.new(#71717a, 92), title = "Band fill")
+plotshape(inRange and longEntry, "Entry signal", shape.triangleup, location.belowbar, color.new(#22c55e, 0), size = size.tiny)
+plotshape(inRange and longExit, "Exit signal", shape.triangledown, location.abovebar, color.new(#ef4444, 0), size = size.tiny)

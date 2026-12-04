@@ -1,0 +1,29 @@
+//@version=6
+// =============================================================================================
+// Paper Trading Lab - RSI Mean Reversion  |  TRADINGVIEW VISUAL INDICATOR (no orders, no backtest)
+// ---------------------------------------------------------------------------------------------
+// Plots RSI with the entry (cross above oversold) and exit (cross above overbought) signals.
+// Signals are only marked on confirmed bars, so they do not repaint.
+// =============================================================================================
+indicator("PTL RSI Reversion signals [visual]", shorttitle = "PTL RSI sig", overlay = false)
+
+rsiLen     = input.int(14, "RSI length", minval = 2, maxval = 100)
+oversold   = input.float(30, "Oversold level (entry)", minval = 5, maxval = 50)
+overbought = input.float(70, "Overbought level (exit)", minval = 50, maxval = 95)
+
+rsiValue = ta.rsi(close, rsiLen)
+// ta.* calls are made on every bar (Pine v6 evaluates "and" lazily).
+crossOversold   = ta.crossover(rsiValue, oversold)
+crossOverbought = ta.crossover(rsiValue, overbought)
+entrySig = barstate.isconfirmed and crossOversold
+exitSig  = barstate.isconfirmed and crossOverbought
+
+plot(rsiValue, "RSI", color = color.new(#d4d4d8, 0), linewidth = 1)
+hline(oversold, "Oversold", color = color.new(#22c55e, 40), linestyle = hline.style_dashed)
+hline(overbought, "Overbought", color = color.new(#ef4444, 40), linestyle = hline.style_dashed)
+hline(50, "Midline", color = color.new(#52525b, 50), linestyle = hline.style_dotted)
+plotshape(entrySig, "Entry signal", shape.triangleup, location.bottom, color.new(#22c55e, 0), size = size.tiny)
+plotshape(exitSig, "Exit signal", shape.triangledown, location.top, color.new(#ef4444, 0), size = size.tiny)
+
+alertcondition(entrySig, "RSI entry", "RSI crossed above the oversold level (closed bar).")
+alertcondition(exitSig, "RSI exit", "RSI crossed above the overbought level (closed bar).")

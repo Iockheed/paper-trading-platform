@@ -1,0 +1,28 @@
+//@version=6
+// =============================================================================================
+// Paper Trading Lab - MACD Signal Cross  |  TRADINGVIEW VISUAL INDICATOR (no orders, no backtest)
+// ---------------------------------------------------------------------------------------------
+// Plots MACD, its signal line and histogram, and marks signal-line crosses on confirmed bars.
+// =============================================================================================
+indicator("PTL MACD signals [visual]", shorttitle = "PTL MACD sig", overlay = false)
+
+fastLen = input.int(12, "Fast length", minval = 2, maxval = 100)
+slowLen = input.int(26, "Slow length", minval = 3, maxval = 200)
+sigLen  = input.int(9, "Signal length", minval = 2, maxval = 100)
+
+[macdLine, signalLine, histLine] = ta.macd(close, fastLen, slowLen, sigLen)
+// ta.* calls are made on every bar (Pine v6 evaluates "and" lazily).
+crossUp   = ta.crossover(macdLine, signalLine)
+crossDown = ta.crossunder(macdLine, signalLine)
+bull = barstate.isconfirmed and crossUp
+bear = barstate.isconfirmed and crossDown
+
+plot(histLine, "Histogram", style = plot.style_columns, color = histLine >= 0 ? color.new(#22c55e, 60) : color.new(#ef4444, 60))
+plot(macdLine, "MACD", color = color.new(#d4d4d8, 0), linewidth = 1)
+plot(signalLine, "Signal", color = color.new(#71717a, 0), linewidth = 1)
+hline(0, "Zero", color = color.new(#52525b, 50), linestyle = hline.style_dotted)
+plotshape(bull, "Bull cross", shape.triangleup, location.bottom, color.new(#22c55e, 0), size = size.tiny)
+plotshape(bear, "Bear cross", shape.triangledown, location.top, color.new(#ef4444, 0), size = size.tiny)
+
+alertcondition(bull, "MACD bull cross", "MACD crossed above its signal line (closed bar).")
+alertcondition(bear, "MACD bear cross", "MACD crossed below its signal line (closed bar).")

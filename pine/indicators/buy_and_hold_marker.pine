@@ -1,0 +1,18 @@
+//@version=6
+// =============================================================================================
+// Paper Trading Lab - Buy & Hold Benchmark  |  TRADINGVIEW VISUAL INDICATOR (no orders)
+// ---------------------------------------------------------------------------------------------
+// Marks the benchmark start bar and plots the percentage change since then, which is the
+// buy-and-hold return before costs.
+// =============================================================================================
+indicator("PTL Buy & Hold marker [visual]", shorttitle = "PTL B&H", overlay = false)
+
+startTime = input.time(timestamp("01 Mar 2024 00:00 +0000"), "Benchmark start")
+
+var float startPrice = na
+if time >= startTime and na(startPrice)
+    startPrice := close
+
+changePct = na(startPrice) ? na : (close / startPrice - 1) * 100
+plot(changePct, "Buy & hold change %", color = changePct >= 0 ? color.new(#22c55e, 0) : color.new(#ef4444, 0), linewidth = 1)
+hline(0, "Zero", color = color.new(#52525b, 50), linestyle = hline.style_dotted)

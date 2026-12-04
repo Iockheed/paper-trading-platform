@@ -1,0 +1,28 @@
+//@version=6
+// =============================================================================================
+// Paper Trading Lab - EMA Crossover  |  TRADINGVIEW VISUAL INDICATOR (no orders, no backtest)
+// ---------------------------------------------------------------------------------------------
+// Draws the same EMA crossover signals as the strategy script, without simulating trades.
+// Markers appear only on CONFIRMED (closed) bars, so they never repaint in real time.
+// Optional alerts can be created from the conditions below inside TradingView.
+// =============================================================================================
+indicator("PTL EMA Crossover signals [visual]", shorttitle = "PTL EMA X sig", overlay = true)
+
+fastLen = input.int(12, "Fast EMA length", minval = 2, maxval = 200)
+slowLen = input.int(26, "Slow EMA length", minval = 3, maxval = 400)
+
+fastEma = ta.ema(close, fastLen)
+slowEma = ta.ema(close, slowLen)
+// ta.* calls are made on every bar (Pine v6 evaluates "and" lazily).
+crossUp   = ta.crossover(fastEma, slowEma)
+crossDown = ta.crossunder(fastEma, slowEma)
+bull = barstate.isconfirmed and crossUp
+bear = barstate.isconfirmed and crossDown
+
+plot(fastEma, "Fast EMA", color = color.new(#d4d4d8, 0), linewidth = 1)
+plot(slowEma, "Slow EMA", color = color.new(#71717a, 0), linewidth = 1)
+plotshape(bull, "Bull cross", shape.labelup, location.belowbar, color.new(#22c55e, 0), text = "BUY", textcolor = color.white, size = size.tiny)
+plotshape(bear, "Bear cross", shape.labeldown, location.abovebar, color.new(#ef4444, 0), text = "EXIT", textcolor = color.white, size = size.tiny)
+
+alertcondition(bull, "EMA bull cross", "Fast EMA crossed above slow EMA (closed bar).")
+alertcondition(bear, "EMA bear cross", "Fast EMA crossed below slow EMA (closed bar).")

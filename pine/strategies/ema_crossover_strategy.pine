@@ -1,0 +1,55 @@
+//@version=6
+// =============================================================================================
+// Paper Trading Lab - EMA Crossover  |  TRADINGVIEW STRATEGY (for the Strategy Tester)
+// ---------------------------------------------------------------------------------------------
+// Educational example. Mirrors backend/app/strategies/examples.py :: EmaCrossover.
+// No profitability is implied or expected. Not investment advice.
+//
+// Execution model (matches the Paper Trading Lab simulator):
+//   * signals are evaluated on CLOSED bars (calc_on_every_tick = false -> no intrabar repainting)
+//   * market orders fill at the NEXT bar's open (process_orders_on_close = false)
+//   * no pyramiding, long only, no leverage (margin 100%)
+// Known differences: TradingView's broker emulator infers the intrabar path for stop/limit
+// exits, while the simulator conservatively assumes the stop-loss fills first when a bar
+// touches both levels. Slippage here is in ticks, the simulator uses basis points.
+// =============================================================================================
+strategy("PTL EMA Crossover [educational]", shorttitle = "PTL EMA X", overlay = true,
+     initial_capital = 10000, currency = currency.USD,
+     default_qty_type = strategy.percent_of_equity, default_qty_value = 10,
+     commission_type = strategy.commission.percent, commission_value = 0.05,
+     slippage = 2, pyramiding = 0, calc_on_every_tick = false, process_orders_on_close = false,
+     margin_long = 100, margin_short = 100)
+
+// ---- Inputs ---------------------------------------------------------------------------------
+fastLen   = input.int(12, "Fast EMA length", minval = 2, maxval = 200)
+slowLen   = input.int(26, "Slow EMA length", minval = 3, maxval = 400)
+slPct     = input.float(5.0, "Stop-loss %", minval = 0.0, maxval = 95.0, step = 0.5, tooltip = "0 disables. Mirrors the simulator's default risk setting.")
+tpPct     = input.float(10.0, "Take-profit %", minval = 0.0, maxval = 1000.0, step = 0.5, tooltip = "0 disables.")
+startTime = input.time(timestamp("01 Mar 2024 00:00 +0000"), "Backtest start")
+endTime   = input.time(timestamp("31 Dec 2099 00:00 +0000"), "Backtest end")
+
+if fastLen >= slowLen
+    runtime.error("Fast EMA length must be smaller than slow EMA length.")
+
+// ---- Signals --------------------------------------------------------------------------------
+inRange   = time >= startTime and time <= endTime
+fastEma   = ta.ema(close, fastLen)
+slowEma   = ta.ema(close, slowLen)
+longEntry = ta.crossover(fastEma, slowEma)
+longExit  = ta.crossunder(fastEma, slowEma)
+
+// ---- Orders ---------------------------------------------------------------------------------
+if inRange and longEntry and strategy.position_size == 0
+    strategy.entry("Long", strategy.long, comment = "EMA bull cross")
+if longExit and strategy.position_size > 0
+    strategy.close("Long", comment = "EMA bear cross")
+if strategy.position_size > 0 and (slPct > 0 or tpPct > 0)
+    float stopLevel = slPct > 0 ? strategy.position_avg_price * (1 - slPct / 100) : na
+    float takeLevel = tpPct > 0 ? strategy.position_avg_price * (1 + tpPct / 100) : na
+    strategy.exit("Bracket", from_entry = "Long", stop = stopLevel, limit = takeLevel, comment_loss = "Stop-loss", comment_profit = "Take-profit")
+
+// ---- Plots (entry/exit trade markers are drawn by the Strategy Tester) -----------------------
+plot(fastEma, "Fast EMA", color = color.new(#d4d4d8, 0), linewidth = 1)
+plot(slowEma, "Slow EMA", color = color.new(#71717a, 0), linewidth = 1)
+plotshape(inRange and longEntry, "Bull cross", shape.triangleup, location.belowbar, color.new(#22c55e, 0), size = size.tiny)
+plotshape(inRange and longExit, "Bear cross", shape.triangledown, location.abovebar, color.new(#ef4444, 0), size = size.tiny)

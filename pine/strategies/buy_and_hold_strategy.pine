@@ -1,0 +1,26 @@
+//@version=6
+// =============================================================================================
+// Paper Trading Lab - Buy & Hold Benchmark  |  TRADINGVIEW STRATEGY (for the Strategy Tester)
+// ---------------------------------------------------------------------------------------------
+// Benchmark only. Mirrors backend/app/strategies/examples.py :: BuyAndHold.
+// Buys once at the first bar inside the date range (filled at the next bar's open) and holds.
+// Compare active strategies against this after costs. Not investment advice.
+// Uses 99% of equity so that commission and slippage can be paid without leverage.
+// =============================================================================================
+strategy("PTL Buy & Hold Benchmark [educational]", shorttitle = "PTL B&H", overlay = true,
+     initial_capital = 10000, currency = currency.USD,
+     default_qty_type = strategy.percent_of_equity, default_qty_value = 99,
+     commission_type = strategy.commission.percent, commission_value = 0.05,
+     slippage = 2, pyramiding = 0, calc_on_every_tick = false, process_orders_on_close = false,
+     margin_long = 100, margin_short = 100)
+
+startTime = input.time(timestamp("01 Mar 2024 00:00 +0000"), "Benchmark start")
+
+var bool entered = false
+inRange = time >= startTime
+if inRange and not entered and strategy.position_size == 0
+    strategy.entry("Hold", strategy.long, comment = "Benchmark entry")
+    entered := true
+
+justEntered = entered and not entered[1]
+plotshape(justEntered, "Benchmark entry", shape.labelup, location.belowbar, color.new(#a1a1aa, 0), text = "B&H", textcolor = color.new(#0b0b0c, 0), size = size.tiny)

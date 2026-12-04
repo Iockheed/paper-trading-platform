@@ -1,0 +1,44 @@
+//@version=6
+// =============================================================================================
+// Paper Trading Lab - MACD Signal Cross  |  TRADINGVIEW STRATEGY (for the Strategy Tester)
+// ---------------------------------------------------------------------------------------------
+// Educational example. Mirrors backend/app/strategies/examples.py :: MacdMomentum.
+// No profitability is implied or expected. Not investment advice.
+// Entry: MACD line crosses above its signal line. Exit: MACD crosses below its signal line.
+// Orders fill at the next bar's open; no repainting (calc_on_every_tick = false).
+// Add "PTL MACD signals [visual]" to see the MACD pane itself.
+// =============================================================================================
+strategy("PTL MACD Signal Cross [educational]", shorttitle = "PTL MACD X", overlay = true,
+     initial_capital = 10000, currency = currency.USD,
+     default_qty_type = strategy.percent_of_equity, default_qty_value = 10,
+     commission_type = strategy.commission.percent, commission_value = 0.05,
+     slippage = 2, pyramiding = 0, calc_on_every_tick = false, process_orders_on_close = false,
+     margin_long = 100, margin_short = 100)
+
+fastLen   = input.int(12, "Fast length", minval = 2, maxval = 100)
+slowLen   = input.int(26, "Slow length", minval = 3, maxval = 200)
+sigLen    = input.int(9, "Signal length", minval = 2, maxval = 100)
+slPct     = input.float(5.0, "Stop-loss %", minval = 0.0, maxval = 95.0, step = 0.5, tooltip = "0 disables.")
+tpPct     = input.float(10.0, "Take-profit %", minval = 0.0, maxval = 1000.0, step = 0.5, tooltip = "0 disables.")
+startTime = input.time(timestamp("01 Mar 2024 00:00 +0000"), "Backtest start")
+endTime   = input.time(timestamp("31 Dec 2099 00:00 +0000"), "Backtest end")
+
+if fastLen >= slowLen
+    runtime.error("Fast length must be smaller than slow length.")
+
+inRange = time >= startTime and time <= endTime
+[macdLine, signalLine, histLine] = ta.macd(close, fastLen, slowLen, sigLen)
+longEntry = ta.crossover(macdLine, signalLine)
+longExit  = ta.crossunder(macdLine, signalLine)
+
+if inRange and longEntry and strategy.position_size == 0
+    strategy.entry("Long", strategy.long, comment = "MACD bull cross")
+if longExit and strategy.position_size > 0
+    strategy.close("Long", comment = "MACD bear cross")
+if strategy.position_size > 0 and (slPct > 0 or tpPct > 0)
+    float stopLevel = slPct > 0 ? strategy.position_avg_price * (1 - slPct / 100) : na
+    float takeLevel = tpPct > 0 ? strategy.position_avg_price * (1 + tpPct / 100) : na
+    strategy.exit("Bracket", from_entry = "Long", stop = stopLevel, limit = takeLevel, comment_loss = "Stop-loss", comment_profit = "Take-profit")
+
+plotshape(inRange and longEntry, "MACD bull cross", shape.triangleup, location.belowbar, color.new(#22c55e, 0), size = size.tiny)
+plotshape(inRange and longExit, "MACD bear cross", shape.triangledown, location.abovebar, color.new(#ef4444, 0), size = size.tiny)

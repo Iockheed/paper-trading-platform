@@ -1,0 +1,18 @@
+[project]
+name = "paper-trading-lab"
+version = "1.0.0"
+description = "Educational algorithmic paper-trading simulator (virtual funds only) with Pine Script v6 companions."
+requires-python = ">=3.12"
+readme = "../README.md"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "error::pytest.PytestUnraisableExceptionWarning",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"

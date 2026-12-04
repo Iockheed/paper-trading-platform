@@ -1,0 +1,50 @@
+[
+  {
+    "symbol": "DEMO-TECH",
+    "name": "Demo Tech Growth (synthetic)",
+    "asset_class": "equity",
+    "file": "DEMO-TECH_1h.csv",
+    "qty_step": 1,
+    "description": "Trending, volatile large-cap style series with regime changes. Synthetic demonstration data - not a real security."
+  },
+  {
+    "symbol": "DEMO-BANK",
+    "name": "Demo Regional Bank (synthetic)",
+    "asset_class": "equity",
+    "file": "DEMO-BANK_1h.csv",
+    "qty_step": 1,
+    "description": "Moderate-volatility series with mild mean reversion. Synthetic demonstration data - not a real security."
+  },
+  {
+    "symbol": "DEMO-ENERGY",
+    "name": "Demo Energy Producer (synthetic)",
+    "asset_class": "equity",
+    "file": "DEMO-ENERGY_1h.csv",
+    "qty_step": 1,
+    "description": "Range-bound, cyclical series with strong mean reversion. Synthetic demonstration data - not a real security."
+  },
+  {
+    "symbol": "DEMO-INDEX",
+    "name": "Demo Broad Index ETF (synthetic)",
+    "asset_class": "etf",
+    "file": "DEMO-INDEX_1h.csv",
+    "qty_step": 1,
+    "description": "Low-volatility diversified index-like series. Synthetic demonstration data - not a real security."
+  },
+  {
+    "symbol": "DEMO-CRYPTO",
+    "name": "Demo Digital Asset (synthetic)",
+    "asset_class": "crypto",
+    "file": "DEMO-CRYPTO_1h.csv",
+    "qty_step": 0.0001,
+    "description": "24/7 high-volatility series with jumps and regime shifts. Synthetic demonstration data - not a real security."
+  },
+  {
+    "symbol": "DEMO-FX",
+    "name": "Demo Currency Pair (synthetic)",
+    "asset_class": "fx",
+    "file": "DEMO-FX_1h.csv",
+    "qty_step": 1,
+    "description": "24/5 low-volatility, mean-reverting exchange-rate style series. Synthetic demonstration data - not a real security."
+  }
+]

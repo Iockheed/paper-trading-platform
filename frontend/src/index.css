@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Every colour is a role, switched per theme via [data-theme].
+ * Series colours are validated categorical slots (colour-vision deficiency + contrast) for
+ * each surface; up/down inks clear 4.5:1 text contrast on their panel colour.
+ */
+@theme inline {
+  --font-sans: "IBM Plex Sans", system-ui, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text-1);
+  --color-ink-2: var(--text-2);
+  --color-ink-3: var(--text-3);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-warn: var(--warn);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+}
+
+/* Type scale in rem so the compact density setting scales text and spacing together. */
+@theme {
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.25rem;
+}
+
+:root,
+[data-theme="charcoal"] {
+  color-scheme: dark;
+  --bg: #0b0c0e;
+  --surface-1: #131417;
+  --surface-2: #191b1f;
+  --surface-3: #22252b;
+  --border: #23262c;
+  --border-strong: #353942;
+  --text-1: #e2e4e8;
+  --text-2: #959ba5;
+  --text-3: #666c77;
+  --up: #2fb58a;
+  --down: #ec5b5b;
+  --warn: #d9a330;
+  --accent: #2f6fd0;
+  --accent-hover: #3a7be0;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --grid: #1b1d21;
+  --axis: #2c3037;
+  --crosshair: #555b66;
+}
+
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #090b0f;
+  --surface-1: #0f1218;
+  --surface-2: #151922;
+  --surface-3: #1d222d;
+  --border: #1f2430;
+  --border-strong: #303747;
+  --text-1: #e1e5ee;
+  --text-2: #959db0;
+  --text-3: #636b80;
+  --up: #2fb58a;
+  --down: #ec5b5b;
+  --warn: #d9a330;
+  --accent: #2f6fd0;
+  --accent-hover: #3a7be0;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --grid: #171b24;
+  --axis: #2a3040;
+  --crosshair: #545c71;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e9eaed;
+  --surface-1: #ffffff;
+  --surface-2: #f5f6f7;
+  --surface-3: #eaecef;
+  --border: #dfe1e5;
+  --border-strong: #c5c8ce;
+  --text-1: #16181c;
+  --text-2: #525862;
+  --text-3: #737985;
+  --up: #087a57;
+  --down: #c93434;
+  --warn: #8a5a00;
+  --accent: #2563c9;
+  --accent-hover: #1f56b0;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --grid: #f0f1f3;
+  --axis: #d3d6db;
+  --crosshair: #9aa0aa;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-density="compact"] {
+  font-size: 14px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Numbers that align in columns. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+[data-reduce-motion="true"] *,
+[data-reduce-motion="true"] *::before,
+[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (forced-colors: active) {
+  .forced-border {
+    border: 1px solid CanvasText;
+  }
+}

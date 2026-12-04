@@ -1,0 +1,44 @@
+//@version=6
+// =============================================================================================
+// Paper Trading Lab - RSI Mean Reversion  |  TRADINGVIEW STRATEGY (for the Strategy Tester)
+// ---------------------------------------------------------------------------------------------
+// Educational example. Mirrors backend/app/strategies/examples.py :: RsiReversion.
+// No profitability is implied or expected. Not investment advice.
+// Entry: RSI crosses ABOVE the oversold level on a closed bar. Exit: RSI crosses ABOVE overbought.
+// Orders fill at the next bar's open; no repainting (calc_on_every_tick = false).
+// Add "PTL RSI Reversion signals [visual]" to see the RSI pane itself.
+// =============================================================================================
+strategy("PTL RSI Mean Reversion [educational]", shorttitle = "PTL RSI MR", overlay = true,
+     initial_capital = 10000, currency = currency.USD,
+     default_qty_type = strategy.percent_of_equity, default_qty_value = 10,
+     commission_type = strategy.commission.percent, commission_value = 0.05,
+     slippage = 2, pyramiding = 0, calc_on_every_tick = false, process_orders_on_close = false,
+     margin_long = 100, margin_short = 100)
+
+rsiLen     = input.int(14, "RSI length", minval = 2, maxval = 100)
+oversold   = input.float(30, "Oversold level (entry)", minval = 5, maxval = 50)
+overbought = input.float(70, "Overbought level (exit)", minval = 50, maxval = 95)
+slPct      = input.float(5.0, "Stop-loss %", minval = 0.0, maxval = 95.0, step = 0.5, tooltip = "0 disables.")
+tpPct      = input.float(10.0, "Take-profit %", minval = 0.0, maxval = 1000.0, step = 0.5, tooltip = "0 disables.")
+startTime  = input.time(timestamp("01 Mar 2024 00:00 +0000"), "Backtest start")
+endTime    = input.time(timestamp("31 Dec 2099 00:00 +0000"), "Backtest end")
+
+if oversold >= overbought
+    runtime.error("Oversold level must be below the overbought level.")
+
+inRange   = time >= startTime and time <= endTime
+rsiValue  = ta.rsi(close, rsiLen)
+longEntry = ta.crossover(rsiValue, oversold)
+longExit  = ta.crossover(rsiValue, overbought)
+
+if inRange and longEntry and strategy.position_size == 0
+    strategy.entry("Long", strategy.long, comment = "RSI up from oversold")
+if longExit and strategy.position_size > 0
+    strategy.close("Long", comment = "RSI overbought")
+if strategy.position_size > 0 and (slPct > 0 or tpPct > 0)
+    float stopLevel = slPct > 0 ? strategy.position_avg_price * (1 - slPct / 100) : na
+    float takeLevel = tpPct > 0 ? strategy.position_avg_price * (1 + tpPct / 100) : na
+    strategy.exit("Bracket", from_entry = "Long", stop = stopLevel, limit = takeLevel, comment_loss = "Stop-loss", comment_profit = "Take-profit")
+
+plotshape(inRange and longEntry, "RSI entry signal", shape.triangleup, location.belowbar, color.new(#22c55e, 0), size = size.tiny)
+plotshape(inRange and longExit, "RSI exit signal", shape.triangledown, location.abovebar, color.new(#ef4444, 0), size = size.tiny)

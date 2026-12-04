@@ -1,0 +1,28 @@
+//@version=6
+// =============================================================================================
+// Paper Trading Lab - Bollinger Band Reversion  |  TRADINGVIEW VISUAL INDICATOR (no orders)
+// ---------------------------------------------------------------------------------------------
+// Plots the bands and marks re-entries above the lower band and crosses above the basis,
+// on confirmed bars only.
+// =============================================================================================
+indicator("PTL Bollinger Reversion signals [visual]", shorttitle = "PTL BB sig", overlay = true)
+
+bbLen  = input.int(20, "Length", minval = 5, maxval = 200)
+bbMult = input.float(2.0, "Std-dev multiplier", minval = 0.5, maxval = 4.0, step = 0.1)
+
+[basis, upper, lower] = ta.bb(close, bbLen, bbMult)
+// ta.* calls are made on every bar (Pine v6 evaluates "and" lazily).
+crossLower = ta.crossover(close, lower)
+crossBasis = ta.crossover(close, basis)
+entrySig = barstate.isconfirmed and crossLower
+exitSig  = barstate.isconfirmed and crossBasis
+
+plot(basis, "Basis", color = color.new(#a1a1aa, 0), linewidth = 1)
+pUpper = plot(upper, "Upper band", color = color.new(#52525b, 0), linewidth = 1)
+pLower = plot(lower, "Lower band", color = color.new(#52525b, 0), linewidth = 1)
+fill(pUpper, pLower, color = color.new(#71717a, 92), title = "Band fill")
+plotshape(entrySig, "Entry signal", shape.labelup, location.belowbar, color.new(#22c55e, 0), text = "BUY", textcolor = color.white, size = size.tiny)
+plotshape(exitSig, "Exit signal", shape.labeldown, location.abovebar, color.new(#ef4444, 0), text = "EXIT", textcolor = color.white, size = size.tiny)
+
+alertcondition(entrySig, "BB entry", "Close crossed back above the lower band (closed bar).")
+alertcondition(exitSig, "BB exit", "Close crossed above the basis (closed bar).")

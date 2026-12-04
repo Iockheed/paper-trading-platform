@@ -1,0 +1,47 @@
+# Local configuration (may be customised per machine)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# Runtime data (keep the bundled synthetic samples)
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/user/
+data/backups/
+logs/
+
+# OS / editors
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Anything that could hold credentials or local state
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*.db
+*.log
+.claude/settings.local.json
